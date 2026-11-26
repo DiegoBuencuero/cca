@@ -1,0 +1,550 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Monitoreo - CCA{% endblock %}
+
+{% block plugin_css %}
+    <style>
+  .semaforo-luz {
+    width: 1.25rem;
+    height: 1.25rem;
+    border-radius: 50%;
+    background: var(--luz-color);
+    opacity: 0.2;
+  }
+
+  .semaforo-luz-roja { --luz-color: var(--tblr-red); }
+  .semaforo-luz-amarilla { --luz-color: var(--tblr-yellow); }
+  .semaforo-luz-verde { --luz-color: var(--tblr-green); }
+
+  .semaforo-luz.encendida { opacity: 1; }
+</style>
+{% endblock %}
+
+{% block navegacion %}
+      <header class="navbar d-print-none">
+        <div class="container-xl">
+          <div class="d-flex align-items-baseline gap-2">
+            <span class="h2 fw-bold mb-0">CCA</span>
+            <span class="text-secondary">· Monitoreo del receptor</span>
+          </div>
+
+          <div class="d-flex align-items-center gap-3 ms-auto">
+            <div class="text-end lh-sm">
+              <div class="fw-bold" id="reloj">--:--:--</div>
+              <div class="small text-secondary">Hora de Chile</div>
+            </div>
+            <span class="badge bg-secondary-lt" id="datos-estado">Conectando</span>
+            <span class="small text-secondary" id="prueba-resultado" aria-live="polite"></span>
+            <button type="button" class="btn btn-outline-primary" id="btn-probar">
+              <span class="spinner-border spinner-border-sm me-2 d-none" id="btn-probar-spinner" role="status"></span>
+              Probar conexión
+            </button>
+            <div class="nav-item">
+              <a href="?theme=dark" class="nav-link px-0 hide-theme-dark" title="Enable dark mode" data-bs-toggle="tooltip" data-bs-placement="bottom">
+                <!-- Download SVG icon from http://tabler.io/icons/icon/moon -->
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="icon">
+                  <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454l0 .008" />
+                </svg>
+              </a>
+
+              <a href="?theme=light" class="nav-link px-0 hide-theme-light" title="Enable light mode" data-bs-toggle="tooltip" data-bs-placement="bottom">
+                <!-- Download SVG icon from http://tabler.io/icons/icon/sun -->
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="icon">
+                  <path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0" />
+                  <path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7" />
+                </svg>
+              </a>
+            </div>
+          </div>
+        </div>
+      </header>
+{% endblock %}
+
+{% block content %}
+          <div class="page-body">
+            <div class="container-xl">
+              <div class="row row-deck row-cards">
+
+                <div class="col-12">
+                  <div class="card">
+                    <div class="card-status-start bg-secondary" id="banner-borde"></div>
+                    <div class="card-body">
+                      <div class="row align-items-center g-3">
+                        <div class="col-lg-5 d-flex align-items-center gap-3">
+                          <div class="d-flex gap-2 p-2 rounded-pill bg-dark" aria-hidden="true">
+                            <div class="semaforo-luz semaforo-luz-roja" id="semaforo-roja"></div>
+                            <div class="semaforo-luz semaforo-luz-amarilla" id="semaforo-amarilla"></div>
+                            <div class="semaforo-luz semaforo-luz-verde" id="semaforo-verde"></div>
+                          </div>
+                          <div role="status">
+                            <div class="h2 mb-0" id="semaforo-estado">Sin datos</div>
+                            <div class="small text-secondary" id="semaforo-motivo"></div>
+                          </div>
+                        </div>
+
+                        <div class="col-md-4 col-lg-2">
+                          <div class="subheader">Servicio TCP</div>
+                          <div><span class="status-dot status-secondary" id="tcp-punto"></span> <span id="tcp-texto">--</span></div>
+                          <div class="small text-secondary" id="tcp-detalle">--</div>
+                        </div>
+
+                        <div class="col-md-4 col-lg-2">
+                          <div class="subheader">Flujo de mensajes</div>
+                          <div><span class="status-dot status-secondary" id="flujo-punto"></span> <span id="flujo-texto">--</span></div>
+                          <div class="small text-secondary" id="flujo-detalle">--</div>
+                        </div>
+
+                        <div class="col-md-4 col-lg-3">
+                          <div class="subheader">Respuestas al emisor</div>
+                          <div><span class="status-dot status-secondary" id="respuestas-punto"></span> <span id="respuestas-texto">--</span></div>
+                          <div class="small text-secondary" id="respuestas-detalle">--</div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-md-4">
+                  <div class="card">
+                    <div class="card-body">
+                      <div class="subheader">Ahora</div>
+                      <div class="d-flex align-items-center gap-3">
+                        <div class="position-relative flex-shrink-0 overflow-hidden" style="width: 150px; height: 125px">
+                          <div id="medidor-tps" role="img" aria-label="Transferencias por segundo"></div>
+                          <div class="position-absolute top-50 start-50 translate-middle text-center">
+                            <div class="h1 mb-0" id="estadistica-tps">--</div>
+                            <div class="small text-secondary">tps</div>
+                          </div>
+                        </div>
+                        <div>
+                          <div class="small text-secondary" id="estadistica-promedio">--</div>
+                          <div class="small text-secondary" id="estadistica-capacidad">--</div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-md-4">
+                  <div class="card">
+                    <div class="card-body d-flex flex-column">
+                      <div class="subheader">Transferencias hoy</div>
+                      <div class="my-auto">
+                        <div class="h1 mb-1" id="estadistica-hoy">--</div>
+                        <div class="small text-secondary" id="estadistica-variacion">--</div>
+                        <div class="small text-secondary" id="estadistica-hora-mes">--</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-md-4">
+                  <div class="card">
+                    <div class="card-body d-flex flex-column">
+                      <div class="subheader">Tasa de error hoy</div>
+                      <div class="my-auto">
+                        <div class="h1 mb-1" id="estadistica-tasa">--</div>
+                        <div class="small text-secondary" id="estadistica-rechazos">--</div>
+                        <div class="small text-secondary" id="estadistica-umbral">--</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-lg-8">
+                  <div class="card">
+                    <div class="card-header">
+                      <h2 class="card-title mb-0" id="grafico-titulo">Transferencias · últimas 24 horas</h2>
+                      <div class="card-actions">
+                        <select class="form-select form-select-sm" id="grafico-periodo" aria-label="Período">
+                          <option value="24h">Últimas 24 h</option>
+                          <option value="7d">Últimos 7 días</option>
+                          <option value="30d">Últimos 30 días</option>
+                        </select>
+                      </div>
+                    </div>
+                    <div class="card-body">
+                      <div id="grafico-transferencias" role="img" aria-label="Transferencias del período"></div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-lg-4">
+                  <div class="card">
+                    <div class="card-header">
+                      <h2 class="card-title mb-0">Conexiones activas</h2>
+                    </div>
+                    <div class="table-responsive">
+                      <table class="table card-table table-vcenter">
+                        <thead>
+                          <tr><th>Origen</th><th class="text-end">Msg/s</th><th class="text-end">Último</th></tr>
+                        </thead>
+                        <tbody id="conexiones-activas"></tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-lg-8">
+                  <div class="card">
+                    <div class="card-header">
+                      <h2 class="card-title mb-0">Últimos errores</h2>
+                      <div class="card-actions">
+                        <a href="{% url 'admin:receptor_errorrecepcion_changelist' %}">Ver historial</a>
+                      </div>
+                    </div>
+                    <div class="table-responsive">
+                      <table class="table card-table table-vcenter">
+                        <thead>
+                          <tr><th>Hora</th><th>IP</th><th>Tipo</th><th>Detalle</th></tr>
+                        </thead>
+                        <tbody id="errores-ultimos"></tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-lg-4">
+                  <div class="card">
+                    <div class="card-header">
+                      <h2 class="card-title mb-0">Errores de hoy por tipo</h2>
+                    </div>
+                    <table class="table card-table">
+                      <tbody id="errores-por-tipo"></tbody>
+                    </table>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+          </div>
+{% endblock %}
+
+{% block pie %}CCA · Receptor TCP · Horas en hora de Chile (America/Santiago){% endblock %}
+
+{% block plugin_js %}
+    <script src="{% static 'tabler/dist/libs/apexcharts/dist/apexcharts.min.js' %}" defer></script>
+    <script src="{% static 'admin/js/vendor/jquery/jquery.min.js' %}"></script>
+{% endblock %}
+
+{% block custom_js %}
+<script>
+var URL_ESTADO = "{% url 'ajax_estado_receptor' %}";
+var URL_ESTADISTICAS = "{% url 'ajax_estadisticas' %}";
+var URL_SERIE = "{% url 'ajax_serie' %}";
+var URL_PROBAR = "{% url 'ajax_probar_conexion' %}";
+var INTERVALO_ESTADO_MS = 1000;
+var INTERVALO_ESTADISTICAS_MS = 30000;
+var INTERVALO_SERIE_MS = 60000;
+
+var LUCES_SEMAFORO = ['#semaforo-roja', '#semaforo-amarilla', '#semaforo-verde'];
+
+var ESTADOS_SEMAFORO = {
+  ok: { luz: '#semaforo-verde', color: 'green', texto: 'Operando normal' },
+  alerta: { luz: '#semaforo-amarilla', color: 'yellow', texto: 'Con problemas' },
+  caido: { luz: '#semaforo-roja', color: 'red', texto: 'Caído' },
+  sin_datos: { luz: null, color: 'secondary', texto: 'Sin datos' }
+};
+
+var TITULOS_GRAFICO = {
+  '24h': 'Transferencias · últimas 24 horas',
+  '7d': 'Transferencias · últimos 7 días',
+  '30d': 'Transferencias por día · últimos 30 días'
+};
+
+var graficoTransferencias = null;
+var medidorTps = null;
+
+// Qué parte de la pantalla no se pudo actualizar en la última consulta
+var fallaEstado = false;
+var fallaEstadisticas = false;
+var fallaGrafico = false;
+var avisoReceptor = '';
+var servicioActivo = true;
+
+function mostrarAviso(color, texto) {
+  $('#datos-estado').attr('class', 'badge bg-' + color + '-lt').text(texto);
+}
+
+function mostrarActualizacion() {
+  if (fallaEstado) {
+    mostrarAviso('red', 'Sin conexión con el servidor');
+  } else if (fallaEstadisticas || fallaGrafico) {
+    mostrarAviso('yellow', 'Estadísticas sin actualizar');
+  } else if (!servicioActivo) {
+    mostrarAviso('red', avisoReceptor);
+  } else {
+    mostrarAviso('green', 'Datos al día');
+  }
+}
+
+function mostrarIndicador(nombre, color, texto, detalle) {
+  $('#' + nombre + '-punto').attr('class', 'status-dot status-' + color);
+  $('#' + nombre + '-texto').attr('class', 'text-' + color).text(texto);
+  $('#' + nombre + '-detalle').text(detalle);
+}
+
+function mostrarSemaforo(estado, motivo) {
+  var conocido = Object.hasOwn(ESTADOS_SEMAFORO, estado);
+  var config = conocido ? ESTADOS_SEMAFORO[estado] : ESTADOS_SEMAFORO.sin_datos;
+
+  $.each(LUCES_SEMAFORO, function (indice, luz) {
+    $(luz).toggleClass('encendida', luz === config.luz);
+  });
+
+  $('#banner-borde').attr('class', 'card-status-start bg-' + config.color);
+  $('#semaforo-estado').text(config.texto);
+  $('#semaforo-motivo').text(motivo);
+}
+
+function mostrarConexiones(conexiones) {
+  var cuerpo = $('#conexiones-activas').empty();
+
+  if (conexiones.length === 0) {
+    cuerpo.append($('<tr>').append($('<td>').attr('colspan', 3).addClass('text-secondary').text('Sin conexiones')));
+    return;
+  }
+
+  $.each(conexiones, function (indice, conexion) {
+    cuerpo.append($('<tr>').append(
+      $('<td>').append(
+        $('<div>').text(conexion.ip),
+        $('<div>').addClass('small text-secondary').text('desde ' + conexion.desde)
+      ),
+      $('<td>').addClass('text-end').text(conexion.msg_s),
+      $('<td>').addClass('text-end text-secondary').text(conexion.ultimo_s + ' s')
+    ));
+  });
+}
+
+function crearMedidorTps() {
+  medidorTps = new ApexCharts(document.getElementById('medidor-tps'), {
+    series: [0],
+    chart: { type: 'radialBar', height: 170, sparkline: { enabled: true } },
+    plotOptions: {
+      radialBar: {
+        startAngle: -120,
+        endAngle: 120,
+        hollow: { size: '72%' },
+        track: { background: 'var(--tblr-border-color)' },
+        dataLabels: { show: false }
+      }
+    },
+    colors: ['var(--tblr-primary)'],
+    stroke: { lineCap: 'round' }
+  });
+  medidorTps.render();
+}
+
+function mostrarEstado(data) {
+  mostrarSemaforo(data.estado, data.motivo);
+  mostrarConexiones(data.conexiones);
+
+  $('#reloj').text(data.hora);
+  $('#estadistica-tps').text(data.tps_texto);
+  $('#estadistica-capacidad').text(data.capacidad_texto);
+  medidorTps.updateSeries([data.tps_porcentaje]);
+
+  mostrarIndicador('tcp', data.servicio ? 'green' : 'red', data.servicio ? 'Escuchando' : 'Sin servicio',
+    'Puerto ' + data.puerto + ' · Conexiones: ' + data.conexiones.length);
+
+  mostrarIndicador('flujo', data.recibiendo ? 'green' : 'yellow', data.recibiendo ? 'Recibiendo' : 'Sin mensajes',
+    data.ultimo_texto);
+
+  fallaEstado = false;
+  servicioActivo = data.servicio;
+  avisoReceptor = data.aviso_receptor;
+  mostrarActualizacion();
+}
+
+function mostrarSinConexion() {
+  mostrarSemaforo('sin_datos', 'No se pudo consultar el servidor');
+  mostrarConexiones([]);
+  $('#estadistica-tps').text('--');
+  medidorTps.updateSeries([0]);
+  mostrarIndicador('tcp', 'secondary', '--', '--');
+  mostrarIndicador('flujo', 'secondary', '--', '--');
+
+  fallaEstado = true;
+  mostrarActualizacion();
+}
+
+function traerEstado() {
+  $.ajax({
+    url: URL_ESTADO,
+    type: 'GET',
+    dataType: 'json',
+    timeout: 3000
+  }).done(function (data) {
+    mostrarEstado(data);
+  }).fail(function () {
+    mostrarSinConexion();
+  }).always(function () {
+    setTimeout(traerEstado, INTERVALO_ESTADO_MS);
+  });
+}
+
+function mostrarErroresPorTipo(tipos) {
+  var cuerpo = $('#errores-por-tipo').empty();
+
+  if (tipos.length === 0) {
+    cuerpo.append($('<tr>').append($('<td>').addClass('text-secondary').text('Sin errores hoy')));
+    return;
+  }
+
+  $.each(tipos, function (indice, fila) {
+    cuerpo.append($('<tr>').append(
+      $('<td>').text(fila.tipo),
+      $('<td>').addClass('text-end').text(fila.total_texto)
+    ));
+  });
+}
+
+function mostrarUltimosErrores(errores, ultimoError) {
+  var cuerpo = $('#errores-ultimos').empty();
+
+  if (errores.length === 0) {
+    var texto = 'Sin errores en las últimas 24 h';
+    if (ultimoError) {
+      texto += ' · Último error: ' + ultimoError;
+    }
+    cuerpo.append($('<tr>').append($('<td>').attr('colspan', 4).addClass('text-secondary').text(texto)));
+    return;
+  }
+
+  // Con .text() lo que venga de afuera nunca se interpreta como HTML
+  $.each(errores, function (indice, error) {
+    cuerpo.append($('<tr>').append(
+      $('<td>').addClass('text-nowrap').text(error.hora),
+      $('<td>').text(error.ip),
+      $('<td>').addClass('text-nowrap').text(error.tipo),
+      $('<td>').text(error.detalle)
+    ));
+  });
+}
+
+function mostrarEstadisticas(data) {
+  var textos = data.textos;
+
+  $('#estadistica-promedio').text(textos.promedio);
+  $('#estadistica-hoy').text(textos.hoy);
+  $('#estadistica-variacion').text(textos.variacion);
+  $('#estadistica-hora-mes').text(textos.hora_mes);
+  $('#estadistica-tasa').attr('class', 'h1 mb-1 text-' + (data.en_alerta ? 'red' : 'green')).text(textos.tasa);
+  $('#estadistica-rechazos').text(textos.rechazos);
+  $('#estadistica-umbral').text(textos.umbral);
+
+  mostrarIndicador('respuestas', data.en_alerta ? 'yellow' : 'green', textos.respuestas_ok, textos.respuestas_error);
+  mostrarErroresPorTipo(data.por_tipo);
+  mostrarUltimosErrores(data.ultimos_errores, data.ultimo_error);
+}
+
+function traerEstadisticas() {
+  $.ajax({
+    url: URL_ESTADISTICAS,
+    type: 'GET',
+    dataType: 'json',
+    timeout: 10000
+  }).done(function (data) {
+    fallaEstadisticas = false;
+    mostrarEstadisticas(data);
+  }).fail(function () {
+    fallaEstadisticas = true;
+  }).always(function () {
+    mostrarActualizacion();
+    setTimeout(traerEstadisticas, INTERVALO_ESTADISTICAS_MS);
+  });
+}
+
+function mostrarGrafico(puntos) {
+  var etiquetas = $.map(puntos, function (punto) { return punto.etiqueta; });
+  var actual = $.map(puntos, function (punto) { return punto.actual; });
+  var anterior = $.map(puntos, function (punto) { return punto.anterior; });
+  var series = [{ name: 'Período actual', data: actual }, { name: 'Período anterior', data: anterior }];
+
+  // El eje lo calcula ApexCharts en el navegador, por eso este formato no puede venir de Django
+  var conPuntos = function (valor) { return valor.toLocaleString('es-CL'); };
+
+  // Se repite completo al actualizar: si solo van las categorías, ApexCharts pierde el límite de etiquetas
+  var ejeHorizontal = {
+    categories: etiquetas,
+    tickAmount: 8,
+    axisTicks: { show: false },
+    labels: { rotate: 0, hideOverlappingLabels: true, style: { colors: 'var(--tblr-secondary)' } }
+  };
+
+  if (graficoTransferencias) {
+    graficoTransferencias.updateOptions({ series: series, xaxis: ejeHorizontal });
+    return;
+  }
+
+  graficoTransferencias = new ApexCharts(document.getElementById('grafico-transferencias'), {
+    series: series,
+    chart: { type: 'area', height: 300, fontFamily: 'inherit', toolbar: { show: false }, zoom: { enabled: false }, animations: { enabled: false } },
+    colors: ['var(--tblr-primary)', 'var(--tblr-secondary)'],
+    stroke: { width: [2, 1], dashArray: [0, 4], curve: 'smooth' },
+    fill: { type: 'solid', opacity: [0.1, 0] },
+    dataLabels: { enabled: false },
+    legend: { position: 'top', horizontalAlign: 'left', labels: { colors: 'var(--tblr-secondary)' } },
+    grid: { borderColor: 'var(--tblr-border-color)', strokeDashArray: 4 },
+    xaxis: ejeHorizontal,
+    yaxis: { labels: { formatter: conPuntos, style: { colors: 'var(--tblr-secondary)' } } },
+    tooltip: { theme: 'dark', y: { formatter: conPuntos } }
+  });
+  graficoTransferencias.render();
+}
+
+function traerGrafico() {
+  var periodo = $('#grafico-periodo').val();
+
+  $('#grafico-titulo').text(TITULOS_GRAFICO[periodo]);
+
+  $.ajax({
+    url: URL_SERIE,
+    type: 'GET',
+    data: { periodo: periodo },
+    dataType: 'json',
+    timeout: 10000
+  }).done(function (data) {
+    fallaGrafico = false;
+    mostrarGrafico(data.puntos);
+  }).fail(function () {
+    fallaGrafico = true;
+  }).always(function () {
+    mostrarActualizacion();
+  });
+}
+
+function probarConexion() {
+  $('#btn-probar').prop('disabled', true);
+  $('#btn-probar-spinner').removeClass('d-none');
+  $('#prueba-resultado').text('');
+
+  $.ajax({
+    url: URL_PROBAR,
+    type: 'GET',
+    dataType: 'json',
+    timeout: 5000
+  }).done(function (data) {
+    $('#prueba-resultado').text(data.mensaje);
+  }).fail(function () {
+    $('#prueba-resultado').text('No se pudo consultar el servidor');
+  }).always(function () {
+    $('#btn-probar').prop('disabled', false);
+    $('#btn-probar-spinner').addClass('d-none');
+  });
+}
+
+$(function () {
+  $('#btn-probar').on('click', probarConexion);
+  $('#grafico-periodo').on('change', traerGrafico);
+
+  crearMedidorTps();
+  traerEstado();
+  traerEstadisticas();
+  traerGrafico();
+  setInterval(traerGrafico, INTERVALO_SERIE_MS);
+});
+</script>
+{% endblock %}
