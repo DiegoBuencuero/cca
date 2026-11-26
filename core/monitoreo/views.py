@@ -154,7 +154,7 @@ def ajax_estado_receptor(request):
     recibiendo = False
 
     if ultimo:
-        ultimo_s = round((ahora - ultimo).total_seconds(), 1)
+        ultimo_s = round((ahora - ultimo.recibido).total_seconds(), 1)
 
         if operativo and ultimo_s < SILENCIO_S:
             recibiendo = True

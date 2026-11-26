@@ -38,8 +38,8 @@ HOST            = "0.0.0.0"                 # acepta conexiones de cualquier má
 PUERTO          = 5000
 CADA_CUANTO_S   = 2                         # cada cuántos segundos se escribe el estado
 SIN_SENAL_S     = 10                        # sin estado en este tiempo = receptor caído
-ARCHIVO_ESTADO  = "estado_receptor.txt"
-ARCHIVO_LOG     = settings.BASE_DIR / "errores_receptor.log"
+ARCHIVO_ESTADO  = str(settings.BASE_DIR / "estado_receptor.txt")
+ARCHIVO_LOG     = str(settings.BASE_DIR / "errores_receptor.log")
 CAMPOS          = 6                         # TIPO|ID|ORIGEN|DESTINO|MONTO|FECHA
 FORMATO_FECHA   = "%Y%m%d%H%M%S"
 
