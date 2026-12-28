@@ -1,0 +1,217 @@
+{% load static %}
+{% load permisos %}
+
+<!-- partial:partials/_sidebar.html -->
+<nav class="sidebar sidebar-offcanvas" id="sidebar">
+  <ul class="nav">
+
+    <li class="nav-item">
+      <a class="nav-link" href="/">
+        <i class="mdi mdi-grid-large menu-icon"></i>
+        <span class="menu-title">Dashboard</span>
+      </a>
+    </li>
+
+    <li class="nav-item nav-category">Módulos</li>
+
+    <!-- MAESTROS -->
+    {% if "tipocliente-list"|tiene_permiso:user_permisos or "clientes-list"|tiene_permiso:user_permisos or "tipoproveedor-list"|tiene_permiso:user_permisos or "proveedor-list"|tiene_permiso:user_permisos or "producto-list"|tiene_permiso:user_permisos or "tipificacion-list"|tiene_permiso:user_permisos or "tipoproducto-list"|tiene_permiso:user_permisos or "claseproducto-list"|tiene_permiso:user_permisos or "condicionpago-list"|tiene_permiso:user_permisos or "numerador-list"|tiene_permiso:user_permisos or "listaprecio-list"|tiene_permiso:user_permisos or "mediopago-list"|tiene_permiso:user_permisos or "sucursal-list"|tiene_permiso:user_permisos or "rubrousuario-list"|tiene_permiso:user_permisos %}
+    <li class="nav-item">
+      <a class="nav-link" data-bs-toggle="collapse" href="#maestros-menu" aria-expanded="false" aria-controls="maestros-menu">
+        <i class="menu-icon mdi mdi-account-multiple"></i>
+        <span class="menu-title">Maestros</span>
+        <i class="menu-arrow"></i>
+      </a>
+
+      <div class="collapse" id="maestros-menu">
+        <ul class="nav flex-column sub-menu">
+
+          <!-- CLIENTES Y PROVEEDORES -->
+          {% if "tipocliente-list"|tiene_permiso:user_permisos %}<li class="nav-item"><a class="nav-link" href="{% url 'tipocliente-list' %}">Tipos de Cliente</a></li>{% endif %}
+          {% if "clientes-list"|tiene_permiso:user_permisos %}<li class="nav-item"><a class="nav-link" href="{% url 'clientes-list' %}">Clientes</a></li>{% endif %}
+          {% if "tipoproveedor-list"|tiene_permiso:user_permisos %}<li class="nav-item"><a class="nav-link" href="{% url 'tipoproveedor-list' %}">Tipos de Proveedor</a></li>{% endif %}
+          {% if "proveedor-list"|tiene_permiso:user_permisos %}<li class="nav-item"><a class="nav-link" href="{% url 'proveedor-list' %}">Proveedores</a></li>{% endif %}
+
+          <li style="border-top: 1px solid #E8E8F0; margin: 8px 0; padding-top: 8px;"></li>
+
+          <!-- PRODUCTOS -->
+          {% if "producto-list"|tiene_permiso:user_permisos %}<li class="nav-item"><a class="nav-link" href="{% url 'producto-list' %}">Productos</a></li>{% endif %}
+          {% if "tipificacion-list"|tiene_permiso:user_permisos %}<li class="nav-item"><a class="nav-link" href="{% url 'tipificacion-list' %}">Tipificaciones</a></li>{% endif %}
+          {% if "tipoproducto-list"|tiene_permiso:user_permisos %}<li class="nav-item"><a class="nav-link" href="{% url 'tipoproducto-list' %}">Tipo Producto</a></li>{% endif %}
+          {% if "claseproducto-list"|tiene_permiso:user_permisos %}<li class="nav-item"><a class="nav-link" href="{% url 'claseproducto-list' %}">Clase de Producto</a></li>{% endif %}
+
+          <li style="border-top: 1px solid #E8E8F0; margin: 8px 0; padding-top: 8px;"></li>
+
+          <!-- CONFIGURACIÓN -->
+          {% if "condicionpago-list"|tiene_permiso:user_permisos %}<li class="nav-item"><a class="nav-link" href="{% url 'condicionpago-list' %}">Condiciones de Pago</a></li>{% endif %}
+          {% if "numerador-list"|tiene_permiso:user_permisos %}<li class="nav-item"><a class="nav-link" href="{% url 'numerador-list' %}">Numeradores</a></li>{% endif %}
+          {% if "listaprecio-list"|tiene_permiso:user_permisos %}<li class="nav-item"><a class="nav-link" href="{% url 'listaprecio-list' %}">Listas de Precios</a></li>{% endif %}
+          {% if "mediopago-list"|tiene_permiso:user_permisos %}<li class="nav-item"><a class="nav-link" href="{% url 'mediopago-list' %}">Medios de Pago</a></li>{% endif %}
+          {% if "sucursal-list"|tiene_permiso:user_permisos %}<li class="nav-item"><a class="nav-link" href="{% url 'sucursal-list' %}">Sucursales</a></li>{% endif %}
+          {% if "rubrousuario-list"|tiene_permiso:user_permisos %}<li class="nav-item"><a class="nav-link" href="{% url 'rubrousuario-list' %}">Roles</a></li>{% endif %}
+
+        </ul>
+      </div>
+    </li>
+    {% endif %}
+
+
+    <!-- FACTURACIÓN -->
+    {% if "deposito-puntoventa"|tiene_permiso:user_permisos or "tipocomprobante-list"|tiene_permiso:user_permisos or "factura-list"|tiene_permiso:user_permisos or "facturas-pendientes"|tiene_permiso:user_permisos or "cobranza-create"|tiene_permiso:user_permisos or "cancelacion-pos-list"|tiene_permiso:user_permisos or "reporte-saldos-clientes"|tiene_permiso:user_permisos %}
+    <li class="nav-item">
+      <a class="nav-link" data-bs-toggle="collapse" href="#facturacion-menu" aria-expanded="false" aria-controls="facturacion-menu">
+        <i class="menu-icon mdi mdi-cash-multiple"></i>
+        <span class="menu-title">Facturación</span>
+        <i class="menu-arrow"></i>
+      </a>
+
+      <div class="collapse" id="facturacion-menu">
+        <ul class="nav flex-column sub-menu">
+
+          {% if "deposito-puntoventa"|tiene_permiso:user_permisos %}<li class="nav-item"><a class="nav-link" href="{% url 'punto-venta' %}">Punto de Venta</a></li>{% endif %}
+
+          {% if "tipocomprobante-list"|tiene_permiso:user_permisos %}<li class="nav-item"><a class="nav-link" href="{% url 'tipocomprobante-list' %}">Tipos de Comprobante</a></li>{% endif %}
+
+          {% if "factura-list"|tiene_permiso:user_permisos %}<li class="nav-item"><a class="nav-link" href="{% url 'factura-list' %}">Facturas</a></li>{% endif %}
+
+          {% if "facturas-pendientes"|tiene_permiso:user_permisos %}<li class="nav-item"><a class="nav-link" href="{% url 'facturas-pendientes' %}">Facturas Pendientes</a></li>{% endif %}
+
+          {% if "cobranza-create"|tiene_permiso:user_permisos %}<li class="nav-item"><a class="nav-link" href="{% url 'cobranza-create' %}">Recibos</a></li>{% endif %}
+
+          {% if "reporte-saldos-clientes"|tiene_permiso:user_permisos %}<li class="nav-item"><a class="nav-link" href="{% url 'reporte-saldos-clientes' %}">Saldos de Clientes</a></li>{% endif %}
+
+          {% if user.perfil.empresa.auditoria_cancelaciones_pos and "cancelacion-pos-list"|tiene_permiso:user_permisos %}
+          <li class="nav-item">
+            <a class="nav-link" href="{% url 'cancelacion-pos-list' %}">Auditoría Ventas POS</a>
+          </li>
+          {% endif %}
+
+        </ul>
+      </div>
+    </li>
+    {% endif %}
+
+
+    <!-- INVENTARIO -->
+    {% if "deposito-list"|tiene_permiso:user_permisos or "componentes_list"|tiene_permiso:user_permisos or "remito-list"|tiene_permiso:user_permisos or "ordenes-manufactura-list"|tiene_permiso:user_permisos or "reporte-inventario"|tiene_permiso:user_permisos or "aprobar-mercaderia-list"|tiene_permiso:user_permisos %}
+    <li class="nav-item">
+      <a class="nav-link" data-bs-toggle="collapse" href="#inventario-menu" aria-expanded="false" aria-controls="inventario-menu">
+        <i class="menu-icon mdi mdi-package-variant-closed"></i>
+        <span class="menu-title">Inventario</span>
+        <i class="menu-arrow"></i>
+      </a>
+
+      <div class="collapse" id="inventario-menu">
+        <ul class="nav flex-column sub-menu">
+
+          {% comment %}
+          {% if "mi-stock"|tiene_permiso:user_permisos %}
+          <li class="nav-item">
+            <a class="nav-link" href="{% url 'mi-stock' %}">Mi Stock</a>
+          </li>
+          {% endif %}
+          {% endcomment %}
+
+          {% if "aprobar-mercaderia-list"|tiene_permiso:user_permisos %}
+          <li class="nav-item">
+            <a class="nav-link" href="{% url 'aprobar-mercaderia-list' %}">
+              Aprobar Mercadería
+              {% if remitos_por_recibir_count > 0 %}
+              <span class="badge bg-danger ms-2">{{ remitos_por_recibir_count }}</span>
+              {% endif %}
+            </a>
+          </li>
+          {% endif %}
+
+          {% if "deposito-list"|tiene_permiso:user_permisos %}
+          <li class="nav-item"><a class="nav-link" href="{% url 'deposito-list' %}">Depositos</a></li>
+          {% endif %}
+
+          {% if "componentes_list"|tiene_permiso:user_permisos %}
+          <li class="nav-item"><a class="nav-link" href="{% url 'componentes_list' %}">Componentes</a></li>
+          {% endif %}
+
+          {% if "remito-list"|tiene_permiso:user_permisos %}
+          <li class="nav-item"><a class="nav-link" href="{% url 'remito-list' %}">Remitos</a></li>
+          {% endif %}
+
+          {% if "ordenes-manufactura-list"|tiene_permiso:user_permisos %}
+          <li class="nav-item"><a class="nav-link" href="{% url 'ordenes-manufactura-list' %}">Orden Manufactura</a></li>
+          {% endif %}
+
+          {% if "reporte-inventario"|tiene_permiso:user_permisos %}
+          <li class="nav-item"><a class="nav-link" href="{% url 'reporte-inventario' %}">Reporte de Inventario</a></li>
+          {% endif %}
+
+        </ul>
+      </div>
+    </li>
+    {% endif %}
+
+
+    <!-- CAJA Y BANCOS -->
+    {% if "caja-turnos"|tiene_permiso:user_permisos or "cuentas-financieras-list"|tiene_permiso:user_permisos or "mediopago-list"|tiene_permiso:user_permisos or "cajaybanco-comprobantes-list"|tiene_permiso:user_permisos or "cheque-list"|tiene_permiso:user_permisos or "cajaybanco-reporte-movimientos"|tiene_permiso:user_permisos or "cajaybanco-reporte-saldos-cuentas"|tiene_permiso:user_permisos or "cajaybanco-reporte-cheques"|tiene_permiso:user_permisos %}
+    <li class="nav-item">
+      <a class="nav-link" data-bs-toggle="collapse" href="#caja-menu" aria-expanded="false" aria-controls="caja-menu">
+        <i class="menu-icon mdi mdi-bank"></i>
+        <span class="menu-title">Caja y Bancos</span>
+        <i class="menu-arrow"></i>
+      </a>
+
+      <div class="collapse" id="caja-menu">
+        <ul class="nav flex-column sub-menu">
+
+          {% if "caja-turnos"|tiene_permiso:user_permisos %}<li class="nav-item"><a class="nav-link" href="{% url 'caja-turnos' %}">Caja</a></li>{% endif %}
+
+          {% if "cuentas-financieras-list"|tiene_permiso:user_permisos %}<li class="nav-item"><a class="nav-link" href="{% url 'cuentas-financieras-list' %}">Cuentas</a></li>{% endif %}
+
+          {% if "mediopago-list"|tiene_permiso:user_permisos %}<li class="nav-item"><a class="nav-link" href="{% url 'mediopago-list' %}">Medios de pago</a></li>{% endif %}
+
+          {% if "cajaybanco-comprobantes-list"|tiene_permiso:user_permisos %}<li class="nav-item"><a class="nav-link" href="{% url 'cajaybanco-comprobantes-list' %}">Comprobantes</a></li>{% endif %}
+
+          {% if "cheque-list"|tiene_permiso:user_permisos %}<li class="nav-item"><a class="nav-link" href="{% url 'cheque-list' %}">Cheques</a></li>{% endif %}
+
+          {% if "cajaybanco-reporte-movimientos"|tiene_permiso:user_permisos %}<li class="nav-item"><a class="nav-link" href="{% url 'cajaybanco-reporte-movimientos' %}">Reporte - Movimientos</a></li>{% endif %}
+
+          {% if "cajaybanco-reporte-saldos-cuentas"|tiene_permiso:user_permisos %}<li class="nav-item"><a class="nav-link" href="{% url 'cajaybanco-reporte-saldos-cuentas' %}">Reporte - Saldos</a></li>{% endif %}
+
+          {% if "cajaybanco-reporte-cheques"|tiene_permiso:user_permisos %}<li class="nav-item"><a class="nav-link" href="{% url 'cajaybanco-reporte-cheques' %}">Reporte - Cheques</a></li>{% endif %}
+
+        </ul>
+      </div>
+    </li>
+    {% endif %}
+
+
+    <!-- SEGURIDAD Y CONFIGURACIÓN -->
+    {% if "configuracion-permisos"|tiene_permiso:user_permisos or "gestion-usuarios"|tiene_permiso:user_permisos or "gestion-sucursales-usuarios"|tiene_permiso:user_permisos or "parametros"|tiene_permiso:user_permisos %}
+
+    <li class="nav-item nav-category">Seguridad & Configuración</li>
+
+    <li class="nav-item">
+      <a class="nav-link" data-bs-toggle="collapse" href="#configuracion-menu" aria-expanded="false" aria-controls="configuracion-menu">
+        <i class="menu-icon mdi mdi-cog"></i>
+        <span class="menu-title">Configuración</span>
+        <i class="menu-arrow"></i>
+      </a>
+
+      <div class="collapse" id="configuracion-menu">
+        <ul class="nav flex-column sub-menu">
+
+          {% if "configuracion-permisos"|tiene_permiso:user_permisos %}<li class="nav-item"><a class="nav-link" href="{% url 'configuracion-permisos' %}">Permisos</a></li>{% endif %}
+
+          {% if "gestion-usuarios"|tiene_permiso:user_permisos %}<li class="nav-item"><a class="nav-link" href="{% url 'gestion-usuarios' %}">Usuarios</a></li>{% endif %}
+
+          {% if "gestion-sucursales-usuarios"|tiene_permiso:user_permisos %}<li class="nav-item"><a class="nav-link" href="{% url 'gestion-sucursales-usuarios' %}">Sucursales por Usuario</a></li>{% endif %}
+
+          {% if "parametros"|tiene_permiso:user_permisos %}<li class="nav-item"><a class="nav-link" href="{% url 'parametros' %}">Parámetros</a></li>{% endif %}
+
+        </ul>
+      </div>
+    </li>
+
+    {% endif %}
+
+  </ul>
+</nav>
+<!-- partial -->

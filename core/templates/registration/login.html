@@ -1,0 +1,347 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+
+  <title>Settle Agro</title>
+
+  <link rel="stylesheet" href="{% static 'assets/vendors/mdi/css/materialdesignicons.min.css' %}">
+  <link rel="stylesheet" href="{% static 'assets/vendors/css/vendor.bundle.base.css' %}">
+  <link rel="stylesheet" href="{% static 'assets/css/style.css' %}">
+  <link rel="shortcut icon" href="{% static 'assets/images/favicon.ico' %}">
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #F4F6F9;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #212529;
+    }
+
+    .login-container {
+      width: 100%;
+      max-width: 470px;
+      padding: 20px;
+    }
+
+    .login-card {
+      background: #FFFFFF;
+      border: 1px solid #E2E6EC;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.10);
+    }
+
+    .login-header {
+      min-height: 120px;
+      padding: 28px 35px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-bottom: 1px solid #E5E7EB;
+      background: #FFFFFF;
+    }
+
+    .login-logo {
+      display: block;
+      height: 50px;
+      width: auto;
+      max-width: 100%;
+    }
+
+    .login-body {
+      padding: 32px 38px 35px;
+    }
+
+    .login-title {
+      margin-bottom: 26px;
+    }
+
+    .login-title h1 {
+      margin: 0 0 5px;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #212529;
+    }
+
+    .login-title p {
+      margin: 0;
+      font-size: 0.9rem;
+      color: #7A8089;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 7px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #343A40;
+    }
+
+    .form-group label i {
+      color: #167A4F;
+    }
+
+    .form-group input {
+      width: 100%;
+      height: 48px;
+      padding: 10px 14px;
+      border: 1px solid #D8DDE5;
+      border-radius: 5px;
+      background: #FFFFFF;
+      color: #212529;
+      font-size: 0.97rem;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .form-group input:hover {
+      border-color: #B7BFCC;
+    }
+
+    .form-group input:focus {
+      outline: none;
+      border-color: #167A4F;
+      box-shadow: 0 0 0 3px rgba(22, 122, 79, 0.10);
+    }
+
+    .form-group input::placeholder {
+      color: #A0A6AE;
+    }
+
+    .form-options {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      margin: 3px 0 25px;
+      font-size: 0.88rem;
+    }
+
+    .forgot-password {
+      color: #167A4F;
+      text-decoration: none;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .forgot-password:hover {
+      color: #12633F;
+      text-decoration: underline;
+    }
+
+    .btn-login {
+      width: 100%;
+      height: 48px;
+      border: 0;
+      border-radius: 5px;
+      background: #167A4F;
+      color: #FFFFFF;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-login:hover {
+      background: #12633F;
+      box-shadow: 0 5px 14px rgba(22, 122, 79, 0.25);
+    }
+
+    .btn-login:focus {
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(22, 122, 79, 0.18);
+    }
+
+    .alert-error {
+      margin-bottom: 22px;
+      padding: 12px 14px;
+      border: 1px solid #F1B8BE;
+      border-left: 4px solid #C62828;
+      border-radius: 5px;
+      background: #FFF3F4;
+      color: #A52222;
+      font-size: 0.88rem;
+      line-height: 1.5;
+    }
+
+    .alert-error strong {
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    .alert-error p {
+      margin: 0;
+    }
+
+    .login-footer {
+      padding: 17px 25px;
+      border-top: 1px solid #E5E7EB;
+      background: #F9FAFB;
+      text-align: center;
+      color: #8A8F98;
+      font-size: 0.82rem;
+    }
+
+    .login-footer p {
+      margin: 0;
+    }
+
+    @media (max-width: 600px) {
+      .login-container {
+        padding: 15px;
+      }
+
+      .login-header {
+        min-height: 105px;
+        padding: 25px 20px;
+      }
+
+      .login-logo {
+        height: 44px;
+      }
+
+      .login-body {
+        padding: 28px 24px 30px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="login-container">
+
+    <div class="login-card">
+
+      <div class="login-header">
+        <img
+          src="{% static 'assets/images/logo-settle-agro.svg' %}"
+          alt="Settle Agro"
+          class="login-logo"
+        >
+      </div>
+
+      <div class="login-body">
+
+        <div class="login-title">
+          <h1>Iniciar sesión</h1>
+          <p>Ingresa tus credenciales para acceder a SETTLE.</p>
+        </div>
+
+        {% if form.non_field_errors %}
+          <div class="alert-error">
+            <strong>Error de autenticación</strong>
+
+            {% for error in form.non_field_errors %}
+              <p>{{ error }}</p>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        <form method="post" action="{% url 'login' %}">
+          {% csrf_token %}
+
+          <div class="form-group">
+            <label for="id_username">
+              <i class="mdi mdi-account-outline"></i>
+              Usuario
+            </label>
+
+            <input
+              type="text"
+              name="username"
+              id="id_username"
+              class="form-control"
+              placeholder="Ingresa tu usuario"
+              autocomplete="username"
+              required
+              autofocus
+            >
+
+            {% if form.username.errors %}
+              <small style="color: #C62828; display: block; margin-top: 5px;">
+                {{ form.username.errors }}
+              </small>
+            {% endif %}
+          </div>
+
+          <div class="form-group">
+            <label for="id_password">
+              <i class="mdi mdi-lock-outline"></i>
+              Contraseña
+            </label>
+
+            <input
+              type="password"
+              name="password"
+              id="id_password"
+              class="form-control"
+              placeholder="Ingresa tu contraseña"
+              autocomplete="current-password"
+              required
+            >
+
+            {% if form.password.errors %}
+              <small style="color: #C62828; display: block; margin-top: 5px;">
+                {{ form.password.errors }}
+              </small>
+            {% endif %}
+          </div>
+
+          <div class="form-options">
+            <a href="{% url 'password-reset' %}" class="forgot-password">
+              <i class="mdi mdi-help-circle-outline"></i>
+              ¿Olvidaste tu contraseña?
+            </a>
+          </div>
+
+          <button type="submit" class="btn-login">
+            <i class="mdi mdi-login" style="margin-right: 7px;"></i>
+            Ingresar
+          </button>
+
+        </form>
+
+      </div>
+
+      <div class="login-footer">
+        <p>© {% now "Y" %} Settle Agro. Todos los derechos reservados.</p>
+      </div>
+
+    </div>
+
+  </div>
+
+  <script src="{% static 'assets/vendors/js/vendor.bundle.base.js' %}"></script>
+
+  <script>
+    const usernameInput = document.getElementById('id_username');
+
+    if (usernameInput.value === '') {
+      usernameInput.focus();
+    }
+
+    document.getElementById('id_password').addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') {
+        document.querySelector('.btn-login').click();
+      }
+    });
+  </script>
+
+</body>
+</html>

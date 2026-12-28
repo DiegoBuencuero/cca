@@ -139,3 +139,46 @@ MAILERS = {
         "BACKEND": "django.core.mail.backends.console.EmailBackend",
     },
 }
+
+# --- Login con Microsoft ---
+# Los datos de Azure se leen del archivo .env, al lado de manage.py
+_archivo_env = BASE_DIR / ".env"
+if _archivo_env.exists():
+    for _linea in _archivo_env.read_text(encoding="utf-8").splitlines():
+        if "=" in _linea and not _linea.strip().startswith("#"):
+            _clave, _valor = _linea.split("=", 1)
+            os.environ.setdefault(_clave.strip(), _valor.strip().strip("\"'"))
+
+INSTALLED_APPS += [
+    "allauth",
+    "allauth.account",
+    "allauth.socialaccount",
+    "allauth.socialaccount.providers.microsoft",
+]
+
+MIDDLEWARE += [
+    "allauth.account.middleware.AccountMiddleware",
+    # Todas las paginas piden login, salvo las de entrar
+    "django.contrib.auth.middleware.LoginRequiredMiddleware",
+]
+
+AUTHENTICATION_BACKENDS = [
+    "django.contrib.auth.backends.ModelBackend",
+    "allauth.account.auth_backends.AuthenticationBackend",
+]
+
+SOCIALACCOUNT_PROVIDERS = {
+    "microsoft": {
+        "APPS": [{
+            "client_id": os.environ.get("MS_CLIENT_ID", ""),
+            "secret": os.environ.get("MS_CLIENT_SECRET", ""),
+            "settings": {"tenant": os.environ.get("MS_TENANT_ID", "")},
+        }],
+    },
+}
+ACCOUNT_EMAIL_VERIFICATION = "none"
+ACCOUNT_UNIQUE_EMAIL = False
+
+LOGIN_URL = "/login/"
+LOGIN_REDIRECT_URL = "/"
+LOGOUT_REDIRECT_URL = "/login/"
